@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
@@ -19,6 +20,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Groups(['blog'])]
     private ?string $email = null;
 
     /**
@@ -117,9 +119,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: ApiToken::class, mappedBy: 'user', orphanRemoval: true)]
     private Collection $apiTokens;
 
+    /**
+     * @var Collection<int, Blog>
+     */
+    #[ORM\OneToMany(targetEntity: Blog::class, mappedBy: 'author')]
+    private Collection $blogs;
+
     public function __construct()
     {
         $this->apiTokens = new ArrayCollection();
+        $this->blogs = new ArrayCollection();
     }
 
     public function getApiToken(): Collection
@@ -147,4 +156,34 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+
+//    /**
+//     * @return Collection<int, Blog>
+//     */
+//    public function getBlogs(): Collection
+//    {
+//        return $this->blogs;
+//    }
+//
+//    public function addBlog(Blog $blog): static
+//    {
+//        if (!$this->blogs->contains($blog)) {
+//            $this->blogs->add($blog);
+//            $blog->setAuthor($this);
+//        }
+//
+//        return $this;
+//    }
+//
+//    public function removeBlog(Blog $blog): static
+//    {
+//        if ($this->blogs->removeElement($blog)) {
+//            // set the owning side to null (unless already changed)
+//            if ($blog->getAuthor() === $this) {
+//                $blog->setAuthor(null);
+//            }
+//        }
+//
+//        return $this;
+//    }
 }
